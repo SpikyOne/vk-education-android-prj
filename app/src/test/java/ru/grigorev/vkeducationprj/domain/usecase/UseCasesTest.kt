@@ -1,5 +1,6 @@
 package ru.grigorev.vkeducationprj.domain.usecase
 
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -78,5 +79,52 @@ class UseCasesTest {
 
         assertEquals(ratings, result)
         assertEquals(TestData.ids10, repository.lastParallelIds)
+    }
+
+    // --- ДЗ 11: юзкейсы карточки и wishlist ---
+
+    @Test
+    fun `ObserveAppDetailsUseCase отдаёт данные репозитория`() = runTest {
+        val repository = FakeAppRepository()
+            .apply { observedDetails = TestData.detailsDomainWishlisted }
+        val useCase = ObserveAppDetailsUseCase(repository)
+
+        val result = useCase(TestData.ID_1).first()
+
+        assertEquals(TestData.detailsDomainWishlisted, result)
+    }
+
+    @Test
+    fun `ObserveAppDetailsUseCase не вызывает разовую загрузку`() = runTest {
+        val repository = FakeAppRepository()
+            .apply { observedDetails = TestData.detailsDomain }
+        val useCase = ObserveAppDetailsUseCase(repository)
+
+        useCase(TestData.ID_1).first()
+
+        // подписка — не сетевой запрос: refresh ни разу не должен вызваться
+        assertEquals(0, repository.refreshDetailsCallCount)
+    }
+
+    @Test
+    fun `ToggleWishlistUseCase передаёт id в репозиторий`() = runTest {
+        val repository = FakeAppRepository()
+        val useCase = ToggleWishlistUseCase(repository)
+
+        useCase(TestData.ID_1)
+
+        assertEquals(1, repository.toggleWishlistCallCount)
+        assertEquals(TestData.ID_1, repository.lastToggledId)
+    }
+
+    @Test
+    fun `RefreshAppDetailsUseCase передаёт id в репозиторий`() = runTest {
+        val repository = FakeAppRepository()
+        val useCase = RefreshAppDetailsUseCase(repository)
+
+        useCase(TestData.ID_1)
+
+        assertEquals(1, repository.refreshDetailsCallCount)
+        assertEquals(TestData.ID_1, repository.lastRefreshedId)
     }
 }

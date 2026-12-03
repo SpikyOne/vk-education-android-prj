@@ -1,5 +1,6 @@
 package ru.grigorev.vkeducationprj.data.model
 
+import ru.grigorev.vkeducationprj.data.db.AppDetailsEntity
 import ru.grigorev.vkeducationprj.domain.model.AppDetailsDomainModel
 import ru.grigorev.vkeducationprj.domain.model.AppDomainModel
 
@@ -27,6 +28,40 @@ class AppMapper {
             iconUrl = dto.iconUrl,
             screenshotUrlList = dto.screenshotUrlList,
             description = dto.description
+        )
+    }
+
+    // ДЗ 11, шаг 2: мапперы Entity <-> Domain для карточки из БД.
+    // Теперь у карточки три представления: DTO (сеть) -> Domain (между слоями)
+    // -> Entity (хранение в Room). Wishlist-флаг есть только в Entity и Domain:
+    // сервер про него не знает.
+    fun mapFromEntity(entity: AppDetailsEntity): AppDetailsDomainModel {
+        return AppDetailsDomainModel(
+            id = entity.id,
+            name = entity.name,
+            developer = entity.developer,
+            category = entity.category,
+            ageRating = entity.ageRating,
+            size = entity.size,
+            iconUrl = entity.iconUrl,
+            screenshotUrlList = entity.screenshotUrlList,
+            description = entity.description,
+            isInWishlist = entity.isInWishlist
+        )
+    }
+
+    fun mapToEntity(domain: AppDetailsDomainModel): AppDetailsEntity {
+        return AppDetailsEntity(
+            id = domain.id,
+            name = domain.name,
+            developer = domain.developer,
+            category = domain.category,
+            ageRating = domain.ageRating,
+            size = domain.size,
+            iconUrl = domain.iconUrl,
+            screenshotUrlList = domain.screenshotUrlList,
+            description = domain.description,
+            isInWishlist = domain.isInWishlist
         )
     }
 

@@ -72,4 +72,10 @@ dependencies {
 
     // Загрузка изображений по URL (Coil)
     implementation(libs.coil.compose)
+
+    // БД (Room, ДЗ 11): компилятор работает через KSP и генерирует
+    // реализацию DAO на этапе компиляции. Начиная с Room 2.7 поддержка
+    // suspend-функций и Flow входит в room-runtime — отдельный room-ktx не нужен.
+    implementation(libs.room.runtime)
+    ksp(libs.room.compiler)
 }

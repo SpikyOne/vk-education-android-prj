@@ -67,4 +67,35 @@ class AppMapperTest {
         assertNull(domain.iconUrl)
         assertEquals(dto, mapper.mapToDto(domain))
     }
+
+    // --- ДЗ 11: мапперы Entity <-> Domain ---
+
+    @Test
+    fun `mapFromEntity переносит все поля включая isInWishlist`() {
+        val result = mapper.mapFromEntity(TestData.detailsEntityWishlisted)
+
+        assertEquals(TestData.detailsDomainWishlisted, result)
+    }
+
+    @Test
+    fun `mapToEntity переносит все поля включая isInWishlist`() {
+        val result = mapper.mapToEntity(TestData.detailsDomainWishlisted)
+
+        assertEquals(TestData.detailsEntityWishlisted, result)
+    }
+
+    @Test
+    fun `mapFromEntity для записи без wishlist даёт isInWishlist false`() {
+        val result = mapper.mapFromEntity(TestData.detailsEntity)
+
+        assertEquals(false, result.isInWishlist)
+        assertEquals(TestData.detailsDomain, result)
+    }
+
+    @Test
+    fun `roundtrip entity - domain - entity сохраняет равенство`() {
+        val roundtrip = mapper.mapToEntity(mapper.mapFromEntity(TestData.detailsEntityWishlisted))
+
+        assertEquals(TestData.detailsEntityWishlisted, roundtrip)
+    }
 }

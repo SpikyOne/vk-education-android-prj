@@ -1,5 +1,6 @@
 package ru.grigorev.vkeducationprj.fakes
 
+import ru.grigorev.vkeducationprj.data.db.AppDetailsEntity
 import ru.grigorev.vkeducationprj.data.model.AppDetailsDto
 import ru.grigorev.vkeducationprj.data.model.AppDto
 import ru.grigorev.vkeducationprj.domain.model.AppDetailsDomainModel
@@ -73,4 +74,23 @@ object TestData {
 
     // Список из 10 id — как в замере ДЗ 9 (список из 10+ приложений).
     val ids10: List<String> = (1..10).map { "id-$it" }
+
+    // --- ДЗ 11: Entity карточки и варианты с флагом «в избранном» ---
+
+    // Эквивалент detailsDomain, но в виде строки БД (isInWishlist = false по умолчанию).
+    val detailsEntity = AppDetailsEntity(
+        id = ID_1,
+        name = "QuickNote",
+        developer = "QuickSoft Inc.",
+        category = "Производительность",
+        ageRating = 3,
+        size = 8.2,
+        iconUrl = "https://example.com/icon1.png",
+        screenshotUrlList = listOf("https://example.com/s1.png", "https://example.com/s2.png"),
+        description = "Лёгкое приложение для заметок"
+    )
+
+    val detailsEntityWishlisted = detailsEntity.copy(isInWishlist = true)
+
+    val detailsDomainWishlisted = detailsDomain.copy(isInWishlist = true)
 }

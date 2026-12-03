@@ -27,6 +27,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.filled.Refresh
@@ -292,9 +294,20 @@ fun AppDetailsScreen(
     viewModel: AppDetailsViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
-    val title = (uiState as? AppDetailsUiState.Success)?.app?.name.orEmpty()
+    val snackbarHostState = remember { SnackbarHostState() }
+    val title = (uiState as? AppDetailsUiState.Success)?.appDetails?.name.orEmpty()
+
+    // ДЗ 11: одноразовые события (Snackbar): недоступная витрина, ошибка обновления карточки.
+    LaunchedEffect(Unit) {
+        viewModel.events.collect { event ->
+            when (event) {
+                is AppUiEvent.ShowSnackbar -> snackbarHostState.showSnackbar(event.message)
+            }
+        }
+    }
 
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
                 title = { Text(title, fontWeight = FontWeight.Bold) },
@@ -303,6 +316,25 @@ fun AppDetailsScreen(
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Назад"
+                        )
+                    }
+                },
+                actions = {
+                    // ДЗ 11, шаг 9: иконка Wishlist в тулбаре.
+                    // Меняется сама: клик -> запись в БД -> Room переиздаёт Flow ->
+                    // стейт ViewModel обновился -> иконка перерисовалась.
+                    val successState = uiState as? AppDetailsUiState.Success
+                    val inWishlist = successState?.isInWishlist == true
+                    IconButton(
+                        onClick = { viewModel.toggleWishlist() },
+                        enabled = successState != null
+                    ) {
+                        Icon(
+                            imageVector = if (inWishlist) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                            contentDescription = if (inWishlist) "Убрать из списка понравившихся"
+                                                else "Добавить в список понравившихся",
+                            tint = if (inWishlist) Color(0xFFFF6E6E)
+                                   else MaterialTheme.colorScheme.onPrimary
                         )
                     }
                 },
@@ -340,7 +372,7 @@ fun AppDetailsScreen(
                             color = MaterialTheme.colorScheme.error
                         )
                         Spacer(modifier = Modifier.height(12.dp))
-                        Button(onClick = { viewModel.loadApp() }) {
+                        Button(onClick = { viewModel.refreshAppDetails() }) {
                             Text("Повторить")
                         }
                     }
@@ -364,8 +396,8 @@ fun AppDetailsScreen(
                             contentAlignment = Alignment.Center
                         ) {
                             AsyncImage(
-                                model = state.app.iconUrl,
-                                contentDescription = state.app.name,
+                                model = state.appDetails.iconUrl,
+                                contentDescription = state.appDetails.name,
                                 placeholder = painterResource(id = R.drawable.ic_launcher_foreground),
                                 error = painterResource(id = R.drawable.ic_launcher_foreground),
                                 modifier = Modifier.size(64.dp)
@@ -375,9 +407,9 @@ fun AppDetailsScreen(
                         Spacer(modifier = Modifier.width(16.dp))
 
                         Column {
-                            Text(text = state.app.name, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                            Text(text = state.appDetails.name, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                             Text(
-                                text = state.app.category,
+                                text = state.appDetails.category,
                                 fontSize = 14.sp,
                                 color = MaterialTheme.colorScheme.primary
                             )
@@ -437,7 +469,7 @@ fun AppDetailsScreen(
                     Text(text = "Описание", fontSize = 18.sp, fontWeight = FontWeight.Bold)
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = state.app.description,
+                        text = state.appDetails.description,
                         fontSize = 14.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
